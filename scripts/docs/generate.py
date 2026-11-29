@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Generate HTML pattern documentation from YAML files for GitHub Pages."""
 
+import json
+import os
 import re
+import subprocess
 import urllib.parse
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -118,6 +122,62 @@ def prepare_template_data(patterns_by_severity: Dict[str, List[Tuple]]) -> Dict:
     }
 
 
+def to_javascript_regex(pattern: str) -> Tuple[str, str]:
+    """Convert a Python pattern compiled with DOTALL to a JS source and flags."""
+    flags = "s"
+    if pattern.startswith("(?i)"):
+        pattern = pattern[len("(?i)") :]
+        flags = "is"
+    if re.search(r"\(\?[imsxADSUXJ-]+\)", pattern):
+        raise ValueError(f"Unsupported inline flags for JavaScript: {pattern[:60]}")
+    return pattern, flags
+
+
+def git_output(*args: str) -> str:
+    try:
+        return subprocess.run(
+            ["git", *args], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def generate_rules_json(output_dir: Path) -> Path:
+    """Write every pattern as machine-readable JSON for client-side scanners."""
+    patterns_by_severity = load_patterns(Path("patterns"))
+    rules = []
+    for severity in ("critical", "high", "medium"):
+        for yaml_file, data in patterns_by_severity[severity]:
+            regex_pattern = data["pattern"].strip()
+            js_pattern, js_flags = to_javascript_regex(regex_pattern)
+            rules.append(
+                {
+                    "id": data["name"],
+                    "displayName": format_pattern_name(data["name"]),
+                    "severity": data["severity"],
+                    "description": " ".join(data["description"].split()),
+                    "pattern": regex_pattern,
+                    "jsPattern": js_pattern,
+                    "jsFlags": js_flags,
+                    "path": yaml_file.as_posix(),
+                    "malicious": data.get("malicious") or [],
+                    "benign": data.get("benign") or [],
+                }
+            )
+
+    rule_set = {
+        "source": "https://github.com/don-san-sec/clickfix-patterns",
+        "commit": os.environ.get("GITHUB_SHA") or git_output("rev-parse", "HEAD"),
+        "committedAt": git_output("log", "-1", "--format=%cI"),
+        "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "rules": rules,
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    json_file = output_dir / "rules.json"
+    json_file.write_text(json.dumps(rule_set, indent=2, ensure_ascii=False) + "\n")
+    return json_file
+
+
 def generate_html_documentation(output_dir: Path):
     patterns_dir = Path("patterns")
     template_dir = Path("scripts/docs")
@@ -137,10 +197,12 @@ def main():
 
     print("Generating HTML pattern documentation...")
     generate_html_documentation(output_dir)
+    rules_file = generate_rules_json(output_dir)
     nojekyll_file = output_dir / ".nojekyll"
     nojekyll_file.touch()
 
     print(f"✓ Generated {output_dir / 'index.html'}")
+    print(f"✓ Generated {rules_file}")
     print(f"✓ Created {nojekyll_file}")
 
 
