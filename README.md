@@ -47,3 +47,18 @@ Each YAML pattern contains:
 - **pattern** - Regex pattern(s)
 - **malicious** - Test cases that should match
 - **benign** - Test cases that should not match
+
+Patterns are matched case-insensitively with dot-all semantics, in Python (`re.DOTALL`) and in JavaScript (`is` flags). They must stay compatible with both engines and avoid nested unbounded repetition, because clipboard contents can be large.
+
+## References
+
+Technique coverage draws on public ClickFix research and detection content, including:
+
+- [SigmaHQ](https://github.com/SigmaHQ/sigma) ClickFix, FileFix and RunMRU rules
+- [Splunk Security Content](https://github.com/splunk/security_content) fake CAPTCHA and command-line obfuscation detections
+- [Elastic detection rules](https://github.com/elastic/detection-rules) ClickFix, FakeCaptcha and TerminalFix rules
+- [Microsoft Sentinel](https://github.com/Azure/Azure-Sentinel) Run dialog and FileFix hunting queries
+- [ClickGrab](https://github.com/MHaggis/ClickGrab) and [clickfix-wiki](https://github.com/clickfix-wiki/clickfix-wiki.github.io) technique and lure catalogs
+- [ClickFix Defense Kit for macOS](https://github.com/DareDev256/clickfix-protection-macos) regex evasion cases
+
+Patterns and test cases in this repository are written independently; no rule text is copied from these sources.
