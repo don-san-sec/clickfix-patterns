@@ -1,0 +1,35 @@
+name: critical-28-clipboard-reexecution
+severity: critical
+description: >
+  Detects commands that read the clipboard and execute it, such as Get-Clipboard piped to IEX or pbpaste piped to a shell.
+  Lets a short pasted stub run a much larger payload that the page placed on the clipboard.
+
+pattern: |
+  (?i)((get-clipboard|\bgcb\b|clipboard\]::gettext\s*\(\s*\)).*(\b(iex|invoke-expression)\b|scriptblock\]::create|\|\s*(powershell|pwsh|cmd)\b|\.invoke\s*\(|(out-file|set-content|>)\s*\S*\.(ps1|bat|cmd|vbs|js|hta)\b)|\b(iex|invoke-expression)\b.*(get-clipboard|\bgcb\b|clipboard\]::gettext)|\b(pbpaste|xclip\s+[^|\n]*-o|xsel\s+[^|\n]*-o|wl-paste)\b[^\n]*\|\s*(sudo\s+)?(\S*/)?(bash|sh|zsh|dash|ksh|python3?|osascript|perl|ruby|base64)\b|\beval\s+["']?\$\(\s*(pbpaste|wl-paste|xclip|xsel))
+
+malicious:
+  - 'powershell -w h -c "Get-Clipboard | iex"'
+  - 'powershell -c "iex (Get-Clipboard -Raw)"'
+  - "pwsh -c gcb|iex"
+  - 'powershell -c "[ScriptBlock]::Create((Get-Clipboard -Raw)).Invoke()"'
+  - 'powershell -c "Add-Type -A System.Windows.Forms; iex ([Windows.Forms.Clipboard]::GetText())"'
+  - 'powershell -c "Get-Clipboard | Out-File $env:TEMP\fix.ps1; & $env:TEMP\fix.ps1"'
+  - "Get-Clipboard | powershell -"
+  - "pbpaste | bash"
+  - "pbpaste | base64 -d | sh"
+  - 'eval "$(pbpaste)"'
+  - "xclip -selection clipboard -o | sh"
+  - "wl-paste | sudo bash"
+  - "xsel --clipboard -o | python3"
+
+benign:
+  - "Get-Clipboard"
+  - "Get-Clipboard | Out-File notes.txt"
+  - 'Set-Clipboard -Value "hello"'
+  - "gcb | Measure-Object -Line"
+  - "pbpaste | jq ."
+  - "pbpaste > notes.txt"
+  - "xclip -o | wc -l"
+  - "wl-paste | grep error"
+  - "pbcopy < ~/.ssh/id_ed25519.pub"
+  - "Get-Clipboard -Format Image"

