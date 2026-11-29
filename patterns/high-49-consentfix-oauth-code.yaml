@@ -1,0 +1,22 @@
+name: high-49-consentfix-oauth-code
+severity: high
+description: >
+  Detects a localhost OAuth redirect URL carrying an authorization code, the ConsentFix variant that steals Azure CLI sign-ins.
+  The victim copies the URL from the address bar and pastes it into a phishing page, which hands the attacker a token instead of running malware.
+
+pattern: |
+  (?i)(^\s*https?://(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?/(?=\S*[?&#](state|session_state|client_info)=)\S*[?&#]code=[\w.~%/-]{20,})
+
+malicious:
+  - "http://localhost:54321/?code=0.AXEAx7Y2kq3hTkS9pQvL8mN4rT1uV2wX3yZ4aB5cD6eF7gH8iJ9kL0mN1oP2qR3sT4uV5wX6yZ7aB8cD9eF0gH1iJ2kL3mN4oP5qR6sT7uV8wX9yZ&state=xYzAbC123dEf&session_state=4f2c9a1e-7b3d-4e8f-9a0b-1c2d3e4f5a6b"
+  - "http://127.0.0.1:8400/?state=Qw3rTy&code=1.AVwA9kLm8NpQr7StUv6WxYz5AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
+  - "  http://localhost/callback?code=4/0AeanS0aZ9yX8wV7uT6sR5qP4oN3mL2kJ1iH0gF&scope=openid&state=abc"
+  - "http://[::1]:61234/?code=M.C507_BAY.2.U.a1b2c3d4-e5f6-7890-abcd-ef1234567890&state=st123"
+
+benign:
+  - "http://localhost:3000/"
+  - "http://localhost:8080/login?next=/dashboard"
+  - "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=04b07795-8ddb-461a-bbee-02f9e1bf7b46&response_type=code&redirect_uri=http://localhost:54321"
+  - "http://localhost:5173/?code=abc"
+  - "curl http://localhost:8080/health"
+  - "http://localhost:4200/products?category=shoes&state=CA"

