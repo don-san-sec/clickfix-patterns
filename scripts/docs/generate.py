@@ -38,6 +38,40 @@ def generate_pattern_id(name: str) -> str:
     return name.replace("_", "-").replace(" ", "-").lower()
 
 
+DISPLAY_WORDS = {
+    "amsi": "AMSI",
+    "bitsadmin": "BITSAdmin",
+    "bitstransfer": "BitsTransfer",
+    "c2": "C2",
+    "certreq": "CertReq",
+    "certutil": "CertUtil",
+    "clickfix": "ClickFix",
+    "cmd": "CMD",
+    "consentfix": "ConsentFix",
+    "dns": "DNS",
+    "exe": "EXE",
+    "filefix": "FileFix",
+    "ftp": "FTP",
+    "iex": "IEX",
+    "installutil": "InstallUtil",
+    "js": "JS",
+    "macos": "macOS",
+    "ms": "MS",
+    "msbuild": "MSBuild",
+    "oauth": "OAuth",
+    "php": "PHP",
+    "powershell": "PowerShell",
+    "proxycommand": "ProxyCommand",
+    "reexecution": "Re-execution",
+    "regasm": "RegAsm",
+    "ssh": "SSH",
+    "unc": "UNC",
+    "uri": "URI",
+    "webdav": "WebDAV",
+    "wmic": "WMIC",
+}
+
+
 def format_pattern_name(name: str) -> str:
     parts = name.split("-")
 
@@ -46,7 +80,9 @@ def format_pattern_name(name: str) -> str:
     number = parts[1]
     description = "-".join(parts[2:])
     description_words = description.split("-")
-    formatted_description = " ".join(word.capitalize() for word in description_words)
+    formatted_description = " ".join(
+        DISPLAY_WORDS.get(word.lower(), word.capitalize()) for word in description_words
+    )
 
     return f"[{number}] {formatted_description}"
 
